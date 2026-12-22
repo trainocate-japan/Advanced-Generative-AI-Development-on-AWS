@@ -37,6 +37,17 @@ MODELS = {
         "output_cost_per_1k": 0.0032,
         "category": "balanced"
     },
+    "Amazon Ergo 1.0": {
+        "model_id": "global.amazon.ergo-1.0",
+        # 料金は https://aws.amazon.com/bedrock/pricing/ で確認して設定する（未設定時は N/A 表示）
+        "input_cost_per_1k": None,
+        "output_cost_per_1k": None,
+        "category": "reasoning",
+        # temperature パラメータ非対応
+        "supports_temperature": False,
+        # 推論トークンが max_tokens を消費するため、他モデルより大きく設定する
+        "max_tokens": 4096
+    },
 }
 
 # テストプロンプト（ユースケース別）
@@ -77,10 +88,13 @@ TEST_PROMPTS = [
 ]
 
 
-def invoke_model(model_id, prompt):
+def invoke_model(model_id, prompt, supports_temperature=True, max_tokens=1024):
     """Converse API を使用してモデルを呼び出す"""
     start_time = time.time()
-    
+    inference_config = {"maxTokens": max_tokens}
+    if supports_temperature:
+        inference_config["temperature"] = 0.3
+
     try:
         response = client.converse(
             modelId=model_id,
@@ -90,15 +104,15 @@ def invoke_model(model_id, prompt):
                     "content": [{"text": prompt}]
                 }
             ],
-            inferenceConfig={
-                "temperature": 0.3,
-                "maxTokens": 1024
-            }
+            inferenceConfig=inference_config
         )
         
         elapsed_time = time.time() - start_time
         
-        output_text = response['output']['message']['content'][0]['text']
+        # reasoningContent を返すモデル（Ergo など）があるため text ブロックのみ結合する
+        output_text = "".join(
+            block["text"] for block in response['output']['message']['content'] if "text" in block
+        )
         input_tokens = response['usage']['inputTokens']
         output_tokens = response['usage']['outputTokens']
         
@@ -121,10 +135,17 @@ def invoke_model(model_id, prompt):
 
 
 def calculate_cost(model_info, input_tokens, output_tokens):
-    """コストを計算する"""
+    """コストを計算する（単価未設定のモデルは None を返す）"""
+    if model_info["input_cost_per_1k"] is None or model_info["output_cost_per_1k"] is None:
+        return None
     input_cost = (input_tokens / 1000) * model_info["input_cost_per_1k"]
     output_cost = (output_tokens / 1000) * model_info["output_cost_per_1k"]
     return input_cost + output_cost
+
+
+def fmt_cost(value, digits=6):
+    """コストを表示用文字列にする（未設定は N/A）"""
+    return "N/A" if value is None else f"${value:.{digits}f}"
 
 
 def run_benchmark():
@@ -144,7 +165,12 @@ def run_benchmark():
         for model_name, model_info in MODELS.items():
             print(f"\n  ▶ {model_name} を呼び出し中...", end="", flush=True)
             
-            result = invoke_model(model_info["model_id"], prompt_info["prompt"])
+            result = invoke_model(
+                model_info["model_id"],
+                prompt_info["prompt"],
+                model_info.get("supports_temperature", True),
+                model_info.get("max_tokens", 1024)
+            )
             
             if result["success"]:
                 cost = calculate_cost(
@@ -157,7 +183,7 @@ def run_benchmark():
                 print(f"    入力トークン: {result['input_tokens']}")
                 print(f"    出力トークン: {result['output_tokens']}")
                 print(f"    レイテンシー: {result['latency_seconds']:.2f}秒")
-                print(f"    推定コスト: ${cost:.6f}")
+                print(f"    推定コスト: {fmt_cost(cost)}")
                 print(f"    応答長: {result['response_length']}文字")
                 
                 results.append({
@@ -186,16 +212,19 @@ def run_benchmark():
         model_results = [r for r in results if r["model"] == model_name]
         if model_results:
             avg_latency = sum(r["latency"] for r in model_results) / len(model_results)
-            avg_cost = sum(r["cost"] for r in model_results) / len(model_results)
+            costs = [r["cost"] for r in model_results if r["cost"] is not None]
+            avg_cost = sum(costs) / len(costs) if costs else None
             
             if model_info["category"] == "premium":
                 use_case = "複雑な分析・推論"
+            elif model_info["category"] == "reasoning":
+                use_case = "推論を伴うタスク"
             elif model_info["category"] == "balanced":
                 use_case = "一般的なタスク"
             else:
                 use_case = "大量処理・簡単なタスク"
             
-            print(f"{model_name:<20} {model_info['category']:<10} {avg_latency:<15.2f}s ${avg_cost:<14.6f} {use_case}")
+            print(f"{model_name:<20} {model_info['category']:<10} {avg_latency:<15.2f}s {fmt_cost(avg_cost):<14} {use_case}")
     
     # コスト比較（月間10万リクエスト想定）
     print(f"\n\n{'─' * 80}")
@@ -203,6 +232,9 @@ def run_benchmark():
     print(f"{'─' * 80}")
     
     for model_name, model_info in MODELS.items():
+        if model_info["input_cost_per_1k"] is None or model_info["output_cost_per_1k"] is None:
+            print(f"  {model_name:<20}: {'N/A':>11}/月（単価未設定）")
+            continue
         monthly_cost = 100000 * (
             (500 / 1000) * model_info["input_cost_per_1k"] +
             (300 / 1000) * model_info["output_cost_per_1k"]
