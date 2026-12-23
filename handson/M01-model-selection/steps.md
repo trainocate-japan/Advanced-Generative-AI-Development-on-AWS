@@ -47,7 +47,7 @@ python benchmark.py
 2. **モデル選択**: 複雑度に応じてモデルを割り当て
    - `simple` → Amazon Nova Lite（安価・高速）
    - `medium` → Amazon Nova Pro（バランス）
-   - `complex` → Claude Sonnet 4.5（高品質）
+   - `complex` → Claude Sonnet 4.6（高品質）
 3. **サーキットブレーカー**: 障害発生時に自動フォールバック
 4. **コスト管理**: 予算超過時に低コストモデルへ自動切り替え
 
