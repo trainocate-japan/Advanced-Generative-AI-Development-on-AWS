@@ -7,7 +7,7 @@
 - 各スニペットは、ノートブックを最後まで実行した時点の変数 (`kb_id`, `model_arn`, `bedrock_agent_client`, `retrieve_and_generate` など) を前提にしています。
 - 追加コードの目的は「中で何が起きているかを見える化する」ことと「条件を変えて比べる」ことです。
 - 各セルは 1 つずつ実行してください (Run All は避ける)。
-- 追加ライブラリ (`pandas` など) が無い場合は `%pip install pandas matplotlib` を先に実行します。
+- 追加ライブラリ (`pandas` など) が無い場合は `%pip install pandas` を先に実行します。
 - **ノートブックの更新への対応**: モデル ID、ナレッジベース ID、クライアント、データセットなどは、各ノートブックの既存セルで代入された変数をそのまま使っています。ノートブック側でモデルや設定を変えても、追加コードは修正なしで動きます。
 - **日本語での実行**: 追加コードの質問 (クエリ) は日本語で書いてあり、回答も日本語で返るようにしてあります。質問文は各章の冒頭にある `query_ja` に集約しているので、変えたいときはそこだけ書き換えます。回答を日本語にするため、質問の末尾に `JA_SUFFIX` (「回答は必ず日本語で記述してください。」) を付けています。
 - **英語の文書やデータは日本語訳で確認**: 文書チャンク、評価データ、プロンプトは英語です。各章の準備セル (1-0、2-0、3-0) で `to_ja()` という翻訳関数を定義しており、英語のテキストを日本語に訳して併記できます。翻訳は理解のための表示用で、モデルや RAGAS に渡すデータは変えません。
@@ -432,22 +432,23 @@ display(summary)
 ### 3-C. ヒートマップで全体像を見る
 
 ```python
-import matplotlib.pyplot as plt
-import numpy as np
+import pandas as pd
 
 heat = df[score_cols].astype(float)     # ノートブックの data 変数を上書きしないよう heat と命名
-fig, ax = plt.subplots(figsize=(10, 3.5))
-im = ax.imshow(heat.values, cmap="RdYlGn", vmin=0, vmax=1, aspect="auto")
-ax.set_xticks(range(len(score_cols)), score_cols, rotation=40, ha="right")
-ax.set_yticks(range(len(heat)), [f"Q{i+1}" for i in range(len(heat))])
-for i in range(heat.shape[0]):
-    for j in range(heat.shape[1]):
-        v = heat.values[i, j]
-        ax.text(j, i, "NaN" if np.isnan(v) else f"{v:.2f}", ha="center", va="center", fontsize=8)
-fig.colorbar(im)
-plt.tight_layout()
-plt.show()
+heat.index = [f"Q{i+1}" for i in range(len(heat))]
+
+def score_color(v):
+    """0 (赤) ～ 1 (緑) のセル背景色。NaN は灰色 (matplotlib 不要)"""
+    if pd.isna(v):
+        return "background-color: lightgray"
+    return f"background-color: rgb({int(255 * (1 - v))}, {int(180 * v + 75)}, 110); color: black"
+
+styler = heat.style
+styler = (styler.map if hasattr(styler, "map") else styler.applymap)(score_color)   # pandas のバージョン差を吸収
+styler.format("{:.2f}")
 ```
+
+赤いセルが低スコア、緑のセルが高スコアです。`matplotlib` が無い環境でも動きます。
 
 ### 3-D. 閾値で「要確認」の質問を自動抽出する
 
