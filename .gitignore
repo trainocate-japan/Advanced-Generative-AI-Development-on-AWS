@@ -88,3 +88,6 @@ text/
 
 # Demo files (not tracked)
 demo/
+*.xlsx
+*.xls
+temp/
