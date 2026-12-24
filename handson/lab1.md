@@ -1,6 +1,4 @@
-# Lab1 理解促進のための追加コード集 と RAGAS 結果の見方
-
-対象: `temp/lab1/Task-1.ipynb` ～ `Task-4.ipynb`、および `temp/lab1/styled.xlsx`
+# Lab1 追加コード集 と RAGAS 結果の見方
 
 ## 使い方
 
