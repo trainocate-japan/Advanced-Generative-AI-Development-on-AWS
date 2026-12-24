@@ -122,7 +122,7 @@ def _get_default_config():
                 "fallback": "amazon.nova-lite-v1:0"
             },
             "complex": {
-                "primary": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+                "primary": "us.anthropic.claude-sonnet-4-6",
                 "fallback": "amazon.nova-pro-v1:0"
             }
         },

@@ -61,7 +61,7 @@ Resources:
               "fallback": "amazon.nova-lite-v1:0"
             },
             "complex": {
-              "primary": "us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+              "primary": "us.anthropic.claude-sonnet-4-6",
               "fallback": "amazon.nova-pro-v1:0"
             }
           },
@@ -300,7 +300,7 @@ Resources:
               "properties": {
                 "title": "Bedrock Invocations (Standard)",
                 "metrics": [
-                  ["AWS/Bedrock", "Invocations", "ModelId", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", {"label": "Claude Sonnet"}],
+                  ["AWS/Bedrock", "Invocations", "ModelId", "us.anthropic.claude-sonnet-4-6", {"label": "Claude Sonnet"}],
                   ["AWS/Bedrock", "Invocations", "ModelId", "amazon.nova-pro-v1:0", {"label": "Nova Pro"}],
                   ["AWS/Bedrock", "Invocations", "ModelId", "amazon.nova-lite-v1:0", {"label": "Nova Lite"}]
                 ],
@@ -314,7 +314,7 @@ Resources:
               "properties": {
                 "title": "Bedrock Invocation Latency (Standard)",
                 "metrics": [
-                  ["AWS/Bedrock", "InvocationLatency", "ModelId", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", {"label": "Claude Sonnet"}],
+                  ["AWS/Bedrock", "InvocationLatency", "ModelId", "us.anthropic.claude-sonnet-4-6", {"label": "Claude Sonnet"}],
                   ["AWS/Bedrock", "InvocationLatency", "ModelId", "amazon.nova-pro-v1:0", {"label": "Nova Pro"}],
                   ["AWS/Bedrock", "InvocationLatency", "ModelId", "amazon.nova-lite-v1:0", {"label": "Nova Lite"}]
                 ],
@@ -329,8 +329,8 @@ Resources:
               "properties": {
                 "title": "Bedrock Token Usage (Standard)",
                 "metrics": [
-                  ["AWS/Bedrock", "InputTokenCount", "ModelId", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", {"label": "Claude Sonnet (Input)"}],
-                  ["AWS/Bedrock", "OutputTokenCount", "ModelId", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", {"label": "Claude Sonnet (Output)"}],
+                  ["AWS/Bedrock", "InputTokenCount", "ModelId", "us.anthropic.claude-sonnet-4-6", {"label": "Claude Sonnet (Input)"}],
+                  ["AWS/Bedrock", "OutputTokenCount", "ModelId", "us.anthropic.claude-sonnet-4-6", {"label": "Claude Sonnet (Output)"}],
                   ["AWS/Bedrock", "InputTokenCount", "ModelId", "amazon.nova-pro-v1:0", {"label": "Nova Pro (Input)"}],
                   ["AWS/Bedrock", "OutputTokenCount", "ModelId", "amazon.nova-pro-v1:0", {"label": "Nova Pro (Output)"}],
                   ["AWS/Bedrock", "InputTokenCount", "ModelId", "amazon.nova-lite-v1:0", {"label": "Nova Lite (Input)"}],
@@ -346,9 +346,9 @@ Resources:
               "properties": {
                 "title": "Bedrock Errors & Throttles (Standard)",
                 "metrics": [
-                  ["AWS/Bedrock", "InvocationClientErrors", "ModelId", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", {"label": "Claude Sonnet (ClientErr)"}],
-                  ["AWS/Bedrock", "InvocationServerErrors", "ModelId", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", {"label": "Claude Sonnet (ServerErr)"}],
-                  ["AWS/Bedrock", "InvocationThrottles", "ModelId", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", {"label": "Claude Sonnet (Throttle)"}],
+                  ["AWS/Bedrock", "InvocationClientErrors", "ModelId", "us.anthropic.claude-sonnet-4-6", {"label": "Claude Sonnet (ClientErr)"}],
+                  ["AWS/Bedrock", "InvocationServerErrors", "ModelId", "us.anthropic.claude-sonnet-4-6", {"label": "Claude Sonnet (ServerErr)"}],
+                  ["AWS/Bedrock", "InvocationThrottles", "ModelId", "us.anthropic.claude-sonnet-4-6", {"label": "Claude Sonnet (Throttle)"}],
                   ["AWS/Bedrock", "InvocationClientErrors", "ModelId", "amazon.nova-pro-v1:0", {"label": "Nova Pro (ClientErr)"}],
                   ["AWS/Bedrock", "InvocationServerErrors", "ModelId", "amazon.nova-pro-v1:0", {"label": "Nova Pro (ServerErr)"}],
                   ["AWS/Bedrock", "InvocationThrottles", "ModelId", "amazon.nova-pro-v1:0", {"label": "Nova Pro (Throttle)"}]
