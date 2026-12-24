@@ -4,8 +4,9 @@
 
 ## 使い方
 
-- 実行環境は VS Code Server 上の Jupyter です。各ノートブックの **既存セルを実行した後** に、新しいコードセルとして貼り付けてください。
-- 各スニペットは、そのノートブックで既に定義済みの変数 (`kb_id`, `model_arn`, `bedrock_agent_client`, `retrieve_and_generate` など) を前提にしています。
+- 実行環境は VS Code Server 上の Jupyter です。各ノートブックを **最後のセルまで実行した後、一番下に新しいコードセルを追加** し、この文書のスニペットを **上から順に** 貼り付けて、1 つずつ実行します。
+- 最初の準備セル (1-0、2-0、3-0、4-0) を先に 1 回実行してください。以降のスニペットはその定義を使います。順番は自由に入れ替えられますが、各章の準備セルだけは先に実行します。
+- 各スニペットは、ノートブックを最後まで実行した時点の変数 (`kb_id`, `model_arn`, `bedrock_agent_client`, `retrieve_and_generate` など) を前提にしています。
 - 追加コードの目的は「中で何が起きているかを見える化する」ことと「条件を変えて比べる」ことです。
 - 各セルは 1 つずつ実行してください (Run All は避ける)。
 - 追加ライブラリ (`pandas` など) が無い場合は `%pip install pandas matplotlib` を先に実行します。
@@ -31,7 +32,7 @@
 
 学習ポイントは、(1) ナレッジベースの中身、(2) 応答 JSON の構造、(3) RAG あり/なしの差、(4) 取得件数とプロンプトの影響です。
 
-### 1-0. 日本語の質問を準備する (タスク 1.1 の後に 1 回実行)
+### 1-0. 日本語の質問を準備する (最初に 1 回実行)
 
 以降の Task-1 のスニペットで共通して使います。
 
@@ -54,7 +55,7 @@ def to_ja(text, max_chars=1500):
     return r["output"]["message"]["content"][0]["text"]
 ```
 
-### 1-A. ナレッジベースとデータソースの状態を確認する (タスク 1.1 の後)
+### 1-A. ナレッジベースとデータソースの状態を確認する
 
 ID だけでなく、どのモデルで埋め込み、どのチャンク設定で取り込まれたかを確認します。
 
@@ -79,7 +80,7 @@ for ds in agent.list_data_sources(knowledgeBaseId=kb_id)["dataSourceSummaries"]:
         print("直近の取り込みジョブ:", j["status"], j.get("statistics"))
 ```
 
-### 1-B. 応答 JSON の全体構造を見る (タスク 1.2 の後)
+### 1-B. 応答 JSON の全体構造を見る
 
 `response['output']['text']` 以外に何が返っているかを確認します。
 
@@ -103,7 +104,7 @@ for i, c in enumerate(response["citations"], 1):
 
 回答のどの文が、どのドキュメントのどのチャンクに基づくかが分かります。文書は英語なので、日本語訳も併記しています。
 
-### 1-C. RAG あり / なしの回答を比較する (タスク 1.2 の後)
+### 1-C. RAG あり / なしの回答を比較する
 
 RAG の効果を体感するため、同じ質問をナレッジベースなしの FM 単体に投げます。
 
@@ -126,7 +127,7 @@ print("\n===== RAG あり =====\n", with_rag)
 
 「AnyCompany Financial」は合成データなので、RAG なしでは一般論かハルシネーションになります。RAG ありでは社内データの数値が出ます。
 
-### 1-D. numberOfResults を変えて比較する (タスク 1.4 の後)
+### 1-D. numberOfResults を変えて比較する
 
 1、3、5、10 件で回答の長さ、引用数、出典数がどう変わるかを表にします。
 
@@ -149,7 +150,7 @@ pd.DataFrame(rows)
 
 件数を増やすと回答は充実しますが、プロンプトのトークン量とコストも増えます。
 
-### 1-E. 実際にモデルへ渡るプロンプトを再現する (タスク 1.3 の後)
+### 1-E. 実際にモデルへ渡るプロンプトを再現する
 
 `$search_results$` が何に置き換わるかを `retrieve` API で確認します。
 
@@ -171,7 +172,7 @@ print("\n--- 上のプロンプトの日本語訳 (理解用。実際に渡る�
 print(to_ja(final_prompt[:2500], 2500))
 ```
 
-### 1-F. カスタムプロンプトの違いを並べて比較する (タスク 1.5 の後)
+### 1-F. カスタムプロンプトの違いを並べて比較する
 
 ```python
 risk_q = "AnyCompany Financial の主なリスクを、説明なしの番号付きリストで挙げてください。"
@@ -233,7 +234,7 @@ for t in [0.0, 1.0]:
 
 学習ポイントは、検索結果そのもの (スコア、重複、順位) と、検索方式による違いです。
 
-### 2-0. 日本語の質問と日本語プロンプトを準備する (タスク 2.1 の後に 1 回実行)
+### 2-0. 日本語の質問と日本語プロンプトを準備する (最初に 1 回実行)
 
 ```python
 JA_SUFFIX = "\n\n回答は必ず日本語で記述してください。"
@@ -263,7 +264,7 @@ def to_ja(text, max_chars=1500):
     return json.loads(r["body"].read())["output"]["message"]["content"][0]["text"]
 ```
 
-### 2-A. 検索結果をスコア付きの表にする (タスク 2.2.1 の後)
+### 2-A. 検索結果をスコア付きの表にする
 
 ```python
 import pandas as pd
@@ -290,7 +291,7 @@ for i, r in enumerate(retrievalResults[:2], 1):
     print("  日本語:", to_ja(r["content"]["text"], 600).replace("\n", " "))
 ```
 
-### 2-B. HYBRID と SEMANTIC を比べる (タスク 2.2 の後)
+### 2-B. HYBRID と SEMANTIC を比べる
 
 ```python
 def retrieve_with(query, kb_id, n, search_type):
@@ -313,7 +314,7 @@ for q in queries:
 
 キーワードが重要な質問では HYBRID が有利になりやすく、言い換えが多い質問では差が出にくくなります。
 
-### 2-C. 重複チャンクを検出する (タスク 2.2.2 の後)
+### 2-C. 重複チャンクを検出する
 
 実際の出力には、同じチャンクが 2 回含まれることがあります (`styled.xlsx` の contexts でも確認できます)。重複はトークンを無駄にし、context_precision を下げる原因にもなります。
 
@@ -329,7 +330,7 @@ print("重複チャンク:", dups or "なし")
 unique_contexts = list(dict.fromkeys(texts))
 ```
 
-### 2-D. コンテキストの有無で回答を比べる (タスク 2.2.4 の後)
+### 2-D. コンテキストの有無で回答を比べる
 
 ```python
 def ask_nova(prompt_text, max_tokens=400):
@@ -346,9 +347,9 @@ print("\n【コンテキストなし】\n", ask_nova(query_ja + JA_SUFFIX))
 print("\n【コンテキストあり】\n", ask_nova(PROMPT_JA.format(context="\n\n".join(ctx_ja), question=query_ja)))
 ```
 
-### 2-E. 取得件数 (k) と回答の変化を見る (2-D の後)
+### 2-E. 取得件数 (k) と回答の変化を見る
 
-`ask_nova` と `PROMPT_JA` (2-0、2-D) を使うため、それらの定義後に実行します。
+`ask_nova` (2-D で定義) と `PROMPT_JA` (2-0 で定義) を使うため、2-D を先に実行しておきます。
 
 ```python
 for k in [1, 3, 5, 10]:
@@ -358,7 +359,7 @@ for k in [1, 3, 5, 10]:
     print(f"\n=== k={k} (コンテキスト文字数 {sum(map(len, ctx))}) ===\n{ans}")
 ```
 
-### 2-F. LangChain チェーンの中間結果を 1 ステップずつ見る (タスク 2.3.4 の後)
+### 2-F. LangChain チェーンの中間結果を 1 ステップずつ見る
 
 ```python
 step1 = retriever.invoke(query_ja)                    # 検索
@@ -385,7 +386,7 @@ for d in retriever.invoke(query_ja):
 
 学習ポイントは、評価データの中身、メトリクスごとの意味、低スコアの原因分析です。結果の読み方は後半の「styled.xlsx の見方」も参照してください。
 
-### 3-0. 英語の評価データを日本語訳で読むための準備 (タスク 3.1 の後に 1 回実行)
+### 3-0. 英語の評価データを日本語訳で読むための準備 (最初に 1 回実行)
 
 評価データ (質問、正解、回答、コンテキスト) は英語です。日本語で内容を確認するための翻訳関数を用意します。
 
@@ -397,7 +398,7 @@ def to_ja(text, max_chars=1500):
     return llm_for_text_generation.invoke(msg).content     # Task-3 で作成済みの LLM を使用
 ```
 
-### 3-A. 評価データセットを確認する (タスク 3.4 の後)
+### 3-A. 評価データセットを確認する
 
 RAGAS に渡す 4 列 (`question`, `answer`, `contexts`, `ground_truth`) を表で確認します。
 
@@ -417,7 +418,7 @@ view
 
 回答が GT に比べて極端に長いと、`answer_similarity` や `answer_correctness` が下がりやすくなります。
 
-### 3-B. メトリクスごとの平均と、最も弱い質問を出す (タスク 3.5 の後)
+### 3-B. メトリクスごとの平均と、最も弱い質問を出す
 
 ```python
 # 評価に使った metrics リストから列名を取得 (メトリクスを増減しても追従する)
@@ -436,14 +437,14 @@ display(summary)
 import matplotlib.pyplot as plt
 import numpy as np
 
-data = df[score_cols].astype(float)
+heat = df[score_cols].astype(float)     # ノートブックの data 変数を上書きしないよう heat と命名
 fig, ax = plt.subplots(figsize=(10, 3.5))
-im = ax.imshow(data.values, cmap="RdYlGn", vmin=0, vmax=1, aspect="auto")
+im = ax.imshow(heat.values, cmap="RdYlGn", vmin=0, vmax=1, aspect="auto")
 ax.set_xticks(range(len(score_cols)), score_cols, rotation=40, ha="right")
-ax.set_yticks(range(len(data)), [f"Q{i+1}" for i in range(len(data))])
-for i in range(data.shape[0]):
-    for j in range(data.shape[1]):
-        v = data.values[i, j]
+ax.set_yticks(range(len(heat)), [f"Q{i+1}" for i in range(len(heat))])
+for i in range(heat.shape[0]):
+    for j in range(heat.shape[1]):
+        v = heat.values[i, j]
         ax.text(j, i, "NaN" if np.isnan(v) else f"{v:.2f}", ha="center", va="center", fontsize=8)
 fig.colorbar(im)
 plt.tight_layout()
@@ -466,7 +467,7 @@ for i, row in df.iterrows():
 ### 3-E. 低スコア質問の回答、正解、コンテキストを並べて原因を探す
 
 ```python
-def inspect(idx, ja=True):
+def show_row(idx, ja=True):
     r = df.iloc[idx]
     t = (lambda s, n=800: to_ja(s, n)) if ja else (lambda s, n=800: s[:n])   # ja=True で日本語訳を表示
     print("質問        :", t(r["question"]))
@@ -477,7 +478,7 @@ def inspect(idx, ja=True):
         print(f"  [{j}] {t(c, 400).replace(chr(10), ' ')}")
     print("\nスコア:", r[score_cols].round(2).to_dict())
 
-inspect(4)   # 例: Q5 (idx は 0 始まり)。英語のまま見たい場合は inspect(4, ja=False)
+show_row(4)   # 例: Q5 (idx は 0 始まり)。英語のまま見たい場合は show_row(4, ja=False)
 ```
 
 見るポイントは、検索で必要な情報が取れていたか (context_recall)、取れていたのに回答が逸れたか (faithfulness / answer_relevancy)、の切り分けです。
@@ -584,7 +585,7 @@ pd.DataFrame(compare).round(3)
 
 > 補足: ガードレールの言語対応は設定 (階層) によって異なり、日本語の質問では介入されない場合があります。その場合は「そのような設定になっている」という結果として読んでください。
 
-### 4-0. 日本語の質問を準備する (タスク 4.2 の後に 1 回実行)
+### 4-0. 日本語の質問を準備する (最初に 1 回実行)
 
 ```python
 JA_SUFFIX = "\n\n回答は必ず日本語で記述してください。"
@@ -598,7 +599,7 @@ test_cases = [
 ]
 ```
 
-### 4-A. 作成したガードレールの設定を確認する (タスク 4.2 の後)
+### 4-A. 作成したガードレールの設定を確認する
 
 ```python
 g = client.get_guardrail(guardrailIdentifier=guardrailId, guardrailVersion=guardrailVersion)
@@ -619,7 +620,7 @@ for f in g.get("contextualGroundingPolicy", {}).get("filters", []):
 モデル呼び出しなしで判定だけ確認できるので、安く速く試せます。
 
 ```python
-runtime = boto3.client("bedrock-runtime", region_name=region_name)   # region_name は Task-4 のセル 1 で定義済み
+runtime = bedrock_runtime        # Task-4 の最後の方のセルで作成済みの bedrock-runtime クライアント
 
 def check_guardrail(text, source="INPUT"):
     r = runtime.apply_guardrail(
@@ -696,7 +697,7 @@ for t in borderline:
 
 通すべき質問が止まる (過検知)、止めるべき質問が通る (見逃し) のどちらが出るかを観察し、トピック定義文の調整に活かします。
 
-### 4-F. ガードレールあり/なしを複数質問でまとめて比較する (タスク 4.3 の後)
+### 4-F. ガードレールあり/なしを複数質問でまとめて比較する
 
 ```python
 import pandas as pd
