@@ -720,13 +720,6 @@ for q in questions4:
 pd.DataFrame(rows)
 ```
 
-### 4-G. 後片付け (ラボ終了後、不要な場合のみ)
-
-```python
-# ガードレールを削除する場合 (他のラボで使わないことを確認してから実行)
-# client.delete_guardrail(guardrailIdentifier=guardrailId)
-```
-
 ---
 
 # styled.xlsx (RAGAS 結果) の見方
