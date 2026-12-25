@@ -259,7 +259,8 @@ Resources:
                   ["AWS/ApiGateway", "Count", "ApiName", "${AWS::StackName}-api", "Stage", "${Environment}"]
                 ],
                 "period": 60,
-                "stat": "Sum"
+                "stat": "Sum",
+                "region": "${AWS::Region}"
               }
             },
             {
@@ -270,7 +271,8 @@ Resources:
                   ["AWS/Lambda", "Duration", "FunctionName", "${AWS::StackName}-invoke-bedrock"]
                 ],
                 "period": 60,
-                "stat": "Average"
+                "stat": "Average",
+                "region": "${AWS::Region}"
               }
             },
             {
@@ -282,7 +284,8 @@ Resources:
                   ["AWS/ApiGateway", "5XXError", "ApiName", "${AWS::StackName}-api", "Stage", "${Environment}"]
                 ],
                 "period": 60,
-                "stat": "Sum"
+                "stat": "Sum",
+                "region": "${AWS::Region}"
               }
             }
           ]
